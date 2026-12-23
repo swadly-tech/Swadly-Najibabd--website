@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swadly Najibabad | Food Delivery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5faff;color:#172b42}
+header{background:#087dbb;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:27px}
+header button,.btn{background:#ffca55;color:#172b42;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer}
+.hero{padding:55px 7%;background:#dff4ff;text-align:center}
+.hero h2{font-size:34px;margin:5px}
+.hero p{color:#52687b}
+.categories{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:20px}
+.categories button{padding:11px 17px;border:1px solid #087dbb;background:white;border-radius:22px;cursor:pointer}
+.categories button.active{background:#087dbb;color:white}
+h2.section{text-align:center;margin-top:25px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:20px 6%}
+.item{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 14px #dce8ef}
+.item img{width:100%;height:150px;object-fit:cover}
+.item .info{padding:15px}
+.item h3{margin:4px 0}
+.price{font-weight:bold;color:#087dbb}
+.item button{width:100%;background:#087dbb;color:white;padding:11px;border:0;border-radius:7px;cursor:pointer}
+.cart{background:white;margin:20px 6%;padding:20px;border-radius:12px}
+.cart-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd8e0;border-radius:7px}
+footer{text-align:center;background:#12334b;color:white;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SWADLY</h1>
+<button onclick="document.getElementById('cart').scrollIntoView()">My Cart 🛒</button>
+</header>
+
+<section class="hero">
+<h2>Delicious Food, Delivered to Your Door!</h2>
+<p>Order your favourite food in Najibabad.</p>
+<p>Home Delivery Within 10 KM</p>
+<button class="btn" onclick="document.getElementById('menu').scrollIntoView()">Order Now</button>
+</section>
+
+<div class="categories" id="categories"></div>
+
+<h2 class="section" id="menu">Our Menu</h2>
+<div class="menu" id="products"></div>
+
+<section class="cart" id="cart">
+<h2>My Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+<h3>Delivery Details</h3>
+<input id="customer" placeholder="Your Full Name">
+<input id="phone" placeholder="Mobile Number" type="tel">
+<input id="address" placeholder="Full Delivery Address">
+<button class="btn" onclick="orderNow()">Place Order on WhatsApp</button>
+</section>
+
+<footer>
+<h3>SWADLY NAJIBABAD</h3>
+<p>Delivery Location: Najibabad & Nearby Areas</p>
+<p>Delivery Radius: 10 KM</p>
+<p>Order Support: 8449958834</p>
+<p>Email: swadlyyy@gmail.com</p>
+</footer>
+
+<script>
+const menu=[
+{name:"Chicken Biryani",category:"Chicken Items",price:150,image:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=500"},
+{name:"Chicken Tikka",category:"Chicken Items",price:180,image:"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500"},
+{name:"Veg Burger",category:"Fast Food",price:60,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"},
+{name:"Pizza",category:"Fast Food",price:120,image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"}
+];
+let cart=[];
+let category="All";
+
+function showCategories(){
+let cats=["All",...new Set(menu.map(x=>x.category))];
+document.getElementById("categories").innerHTML=cats.map(c=>
+`<button class="${category===c?'active':''}" onclick="category='${c}';showCategories();showMenu()">${c}</button>`
+).join("");
+}
+function showMenu(){
+let list=menu.filter(x=>category==="All"||x.category===category);
+document.getElementById("products").innerHTML=list.map(x=>`
+<div class="item">
+<img src="${x.image}" alt="${x.name}">
+<div class="info">
+<h3>${x.name}</h3>
+<p class="price">₹${x.price}</p>
+<button onclick="addCart('${x.name}')">Add to Cart</button>
+</div></div>`).join("");
+}
+function addCart(name){
+let p=menu.find(x=>x.name===name);
+let old=cart.find(x=>x.name===name);
+if(old)old.qty++;else cart.push({...p,qty:1});
+showCart();
+}
+function showCart(){
+let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+document.getElementById("cartItems").innerHTML=cart.length?
+cart.map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><span>₹${x.price*x.qty}</span></div>`).join("")
+:"Your cart is empty.";
+document.getElementById("total").innerText="Total: ₹"+total;
+}
+function orderNow(){
+if(!cart.length)return alert("Please add items to your cart.");
+let name=document.getElementById("customer").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let address=document.getElementById("address").value.trim();
+if(!name||!phone||!address)return alert("Please fill in all delivery details.");
+let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+let msg=`NEW SWADLY ORDER%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0AAddress: ${encodeURIComponent(address)}%0A%0A${encodeURIComponent(cart.map(x=>x.name+" x "+x.qty+" = Rs."+x.price*x.qty).join("\n"))}%0AItems Total: Rs.${total}%0ADelivery charge: To be confirmed`;
+window.open("https://wa.me/918449958834?text="+msg,"_blank");
+}
+showCategories();
+showMenu();
+showCart();
+</script>
+</body>
+</html>
