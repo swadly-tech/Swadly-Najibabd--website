@@ -141,7 +141,7 @@ const photos={
  fast:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"
 };
 
-const menu=[
+let menu=[
 ...[
 ["Chicken Biryani",150],["Chicken Tikka",180],["Chicken Masala",180],["Butter Chicken",220],["Chicken Korma",200],
 ["Chicken Curry",180],["Chicken Handi",250],["Chicken Kadai",220],["Chicken Lababdar",240],["Chicken Do Pyaza",210],
@@ -271,11 +271,15 @@ Grand Total: Rs.${grandTotal}`;
 showCategories();
 showMenu();
 showCart();
+ window.swadlyMenu = menu;
+window.swadlyShowCategories = showCategories;
+window.swadlyShowMenu = showMenu;
 </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  import { getFirestore, collection, getDocs }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyApjhE_0a3G5bAxVJo61QewE-GjnqvcAu0",
@@ -292,6 +296,44 @@ showCart();
   const db = getFirestore(app);
 
   console.log("Swadly Firebase Connected!");
+ async function loadFirebaseMenu() {
+  try {
+    const snapshot = await getDocs(collection(db, "foodItems"));
+
+    snapshot.forEach((doc) => {
+      const item = doc.data();
+      const menu = window.swadlyMenu;
+
+      const exists = menu.some(
+        oldItem => oldItem.name.toLowerCase() === item.name.toLowerCase()
+      );
+
+      if (!exists) {
+        const category = item.category;
+
+        const existingImage = menu.find(
+          oldItem => oldItem.category === category
+        )?.image || "";
+
+        menu.push({
+          name: item.name,
+          category: category,
+          price: Number(item.price),
+          image: existingImage
+        });
+      }
+    });
+
+    window.swadlyShowCategories();
+    window.swadlyShowMenu();
+
+    console.log("Firebase Menu Loaded!");
+  } catch (error) {
+    console.error("Menu Loading Error:", error);
+  }
+}
+
+loadFirebaseMenu();
 </script>
 </body>
 </html>
