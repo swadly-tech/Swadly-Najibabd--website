@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swadly Admin Panel</title>
+<style>
+body{font-family:Arial;background:#eef7ff;margin:0;padding:20px;color:#17324d}
+.container{max-width:600px;margin:30px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #ccd}
+h1{color:#087dbb;text-align:center}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#087dbb;color:white;border:0;cursor:pointer}
+.delete{background:#d93636}
+#adminPanel{display:none}
+.item{padding:12px;border-bottom:1px solid #ddd}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>SWADLY ADMIN</h1>
+
+<div id="loginBox">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Admin Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="adminPanel">
+<h2>Manage Food Items</h2>
+<input id="itemName" placeholder="Food Item Name">
+<input id="itemCategory" placeholder="Category (Chicken Items, Veg Items...)">
+<input id="itemPrice" type="number" placeholder="Price">
+<button onclick="addItem()">Add Food Item</button>
+<button onclick="logout()">Logout</button>
+<h3>Food Items</h3>
+<div id="itemsList"></div>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyApjhE_0a3G5bAxVJo61QewE-GjnqvcAu0",
+authDomain:"swadly-najibabad-4828c.firebaseapp.com",
+projectId:"swadly-najibabad-4828c",
+storageBucket:"swadly-najibabad-4828c.firebasestorage.app",
+messagingSenderId:"241127085273",
+appId:"1:241127085273:web:31c5b91117759e26eadac8"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+window.login=async()=>{
+try{
+await signInWithEmailAndPassword(auth,email.value,password.value);
+message.textContent="Login Successful!";
+}catch(e){message.textContent="Login Failed: "+e.message;}
+};
+
+window.logout=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+loginBox.style.display=user?"none":"block";
+adminPanel.style.display=user?"block":"none";
+if(user)loadItems();
+});
+
+window.addItem=async()=>{
+const name=itemName.value.trim();
+const category=itemCategory.value.trim();
+const price=Number(itemPrice.value);
+if(!name||!category||!price){alert("Fill all details");return;}
+await addDoc(collection(db,"foodItems"),{name,category,price});
+itemName.value="";itemCategory.value="";itemPrice.value="";
+loadItems();
+};
+
+async function loadItems(){
+const snap=await getDocs(collection(db,"foodItems"));
+itemsList.innerHTML="";
+snap.forEach(d=>{
+const item=d.data();
+const div=document.createElement("div");
+div.className="item";
+const title=document.createElement("b");
+title.textContent=item.name+" - ₹"+item.price+" ("+item.category+")";
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="Delete";
+del.onclick=async()=>{
+if(confirm("Delete this item?")){
+await deleteDoc(doc(db,"foodItems",d.id));
+loadItems();
+}
+};
+div.append(title,del);
+itemsList.appendChild(div);
+});
+}
+</script>
+</body>
+</html>
