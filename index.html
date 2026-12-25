@@ -272,5 +272,26 @@ showCategories();
 showMenu();
 showCart();
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyApjhE_0a3G5bAxVJo61QewE-GjnqvcAu0",
+    authDomain: "swadly-najibabad-4828c.firebaseapp.com",
+    projectId: "swadly-najibabad-4828c",
+    storageBucket: "swadly-najibabad-4828c.firebasestorage.app",
+    messagingSenderId: "241127085273",
+    appId: "1:241127085273:web:31c5b91117759e26eadac8",
+    measurementId: "G-H2VC4CXQ0N"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  console.log("Swadly Firebase Connected!");
+</script>
 </body>
 </html>
