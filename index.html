@@ -5,68 +5,282 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Swadly Najibabad | Food Delivery</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5faff;color:#172b42}
-header{background:#087dbb;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center}
-header h1{margin:0;font-size:27px}
-header button,.btn{background:#ffca55;color:#172b42;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer}
-.hero{padding:55px 7%;background:#dff4ff;text-align:center}
-.hero h2{font-size:34px;margin:5px}
-.hero p{color:#52687b}
-.categories{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:20px}
-.categories button{padding:11px 17px;border:1px solid #087dbb;background:white;border-radius:22px;cursor:pointer}
-.categories button.active{background:#087dbb;color:white}
-h2.section{text-align:center;margin-top:25px}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:20px 6%}
-.item{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 14px #dce8ef}
-.item img{width:100%;height:150px;object-fit:cover}
-.item .info{padding:15px}
-.item h3{margin:4px 0}
-.price{font-weight:bold;color:#087dbb}
-.item button{width:100%;background:#087dbb;color:white;padding:11px;border:0;border-radius:7px;cursor:pointer}
-.cart{background:white;margin:20px 6%;padding:20px;border-radius:12px}
-.cart-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
-input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd8e0;border-radius:7px}
-footer{text-align:center;background:#12334b;color:white;padding:25px}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f9ff;
+ color:#172b42;
+}
+header{
+ background:linear-gradient(110deg,#087dbb,#07538c);
+ color:white;
+ padding:18px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 3px 15px #12334b30;
+}
+header h1{
+ margin:0;
+ font-size:30px;
+ letter-spacing:2px;
+ font-weight:900;
+}
+header p{margin:3px 0;font-size:11px;color:#d7efff}
+header button,.btn{
+ background:#ffb936;
+ color:#172b42;
+ border:0;
+ padding:13px 22px;
+ border-radius:9px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+header button:hover,.btn:hover{background:#ffd16b;transform:translateY(-2px)}
+
+.hero{
+ min-height:390px;
+ padding:65px 8%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:30px;
+ background:linear-gradient(120deg,#dff4ff,#a9ddf7);
+ overflow:hidden;
+}
+.hero-content{max-width:540px}
+.hero-tag{
+ display:inline-block;
+ background:white;
+ color:#087dbb;
+ padding:9px 16px;
+ border-radius:30px;
+ font-size:13px;
+ font-weight:bold;
+}
+.hero h2{
+ font-size:43px;
+ line-height:1.15;
+ margin:20px 0 12px;
+ color:#12334b;
+}
+.hero h2 span{color:#087dbb}
+.hero p{font-size:16px;color:#52687b;line-height:1.7}
+.hero-image{
+ width:40%;
+ max-width:400px;
+ height:280px;
+ object-fit:cover;
+ border-radius:30px;
+ box-shadow:0 15px 35px #12334b35;
+}
+.hero .btn{margin-top:12px}
+
+.features{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:15px;
+ padding:22px;
+ background:white;
+}
+.feature{
+ background:#eff8ff;
+ padding:13px 20px;
+ border-radius:12px;
+ color:#087dbb;
+ font-weight:bold;
+ font-size:14px;
+}
+
+.section-heading{text-align:center;padding:25px 15px 5px}
+.section-heading h2{font-size:29px;margin-bottom:7px;color:#12334b}
+.section-heading p{color:#6a7d8d}
+
+.categories{
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+ justify-content:center;
+ padding:22px 15px;
+}
+.categories button{
+ padding:12px 21px;
+ border:1px solid #b9def4;
+ background:white;
+ color:#087dbb;
+ border-radius:30px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.categories button.active,
+.categories button:hover{
+ background:#087dbb;
+ color:white;
+}
+
+.menu{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:22px;
+ padding:25px 7% 45px;
+}
+.item{
+ background:white;
+ border-radius:17px;
+ overflow:hidden;
+ box-shadow:0 5px 20px #12334b12;
+ transition:.25s;
+ border:1px solid #e7f1f8;
+}
+.item:hover{transform:translateY(-5px);box-shadow:0 10px 25px #12334b20}
+.item img{width:100%;height:175px;object-fit:cover}
+.item .info{padding:17px}
+.item h3{margin:4px 0 10px;font-size:19px}
+.price{font-weight:bold;color:#087dbb;font-size:19px}
+.item button{
+ width:100%;
+ background:#087dbb;
+ color:white;
+ padding:12px;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.item button:hover{background:#07538c}
+
+.cart{
+ background:white;
+ margin:25px 7%;
+ padding:25px;
+ border-radius:17px;
+ box-shadow:0 5px 20px #12334b12;
+}
+.cart h2{color:#087dbb}
+.cart-row{
+ display:flex;
+ justify-content:space-between;
+ padding:12px 0;
+ border-bottom:1px solid #e8eff4;
+}
+.cart input{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border:1px solid #ccdae5;
+ border-radius:8px;
+ font-size:15px;
+}
+.cart input:focus{outline:2px solid #8bcdf2}
+.cart .btn{margin-top:12px}
+
+footer{
+ background:#12334b;
+ color:white;
+ text-align:center;
+ padding:35px 15px;
+}
+footer p{color:#d3e6f2;font-size:14px}
+footer h3{letter-spacing:2px}
+
+@media(max-width:650px){
+ header{padding:15px 5%}
+ header h1{font-size:24px}
+ .hero{padding:40px 6%;display:block;text-align:center}
+ .hero h2{font-size:33px}
+ .hero-image{width:100%;height:210px;margin-top:25px}
+ .menu{padding:20px 5%;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .item img{height:125px}
+ .item .info{padding:11px}
+ .item h3{font-size:15px}
+ .item button{font-size:12px;padding:10px 5px}
+ .cart{margin:20px 5%;padding:18px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>SWADLY</h1>
-<button onclick="document.getElementById('cart').scrollIntoView()">My Cart 🛒</button>
+ <div>
+  <h1>SWADLY</h1>
+  <p>FOOD • TASTE • HAPPINESS</p>
+ </div>
+ <button onclick="document.getElementById('cart').scrollIntoView()">
+  My Cart 🛒
+ </button>
 </header>
 
 <section class="hero">
-<h2>Delicious Food, Delivered to Your Door!</h2>
-<p>Order your favourite food in Najibabad.</p>
-<p>Home Delivery Within 10 KM</p>
-<button class="btn" onclick="document.getElementById('menu').scrollIntoView()">Order Now</button>
+ <div class="hero-content">
+  <span class="hero-tag">WELCOME TO SWADLY</span>
+  <h2>Delicious Food,<br><span>Delivered To Your Door!</span></h2>
+  <p>Your favourite food is just one click away.
+  Fresh taste and home delivery in Najibabad.</p>
+  <p><b>🚚 Home Delivery Within 10 KM</b></p>
+  <button class="btn" onclick="document.getElementById('menu').scrollIntoView()">
+   ORDER NOW →
+  </button>
+ </div>
+
+ <img class="hero-image"
+ src="https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"
+ alt="Delicious food">
+</section>
+
+<div class="features">
+ <div class="feature">🍽️ Delicious Food</div>
+ <div class="feature">🚚 Home Delivery</div>
+ <div class="feature">📍 Najibabad</div>
+ <div class="feature">💙 Easy Ordering</div>
+</div>
+
+<section class="section-heading">
+ <h2>Explore Our Categories</h2>
+ <p>Choose your favourite food</p>
 </section>
 
 <div class="categories" id="categories"></div>
 
-<h2 class="section" id="menu">Our Menu</h2>
+<section class="section-heading" id="menu">
+ <h2>Our Delicious Menu</h2>
+ <p>Order your favourite food today!</p>
+</section>
+
 <div class="menu" id="products"></div>
 
 <section class="cart" id="cart">
-<h2>My Cart</h2>
-<div id="cartItems">Your cart is empty.</div>
-<h3 id="total">Total: ₹0</h3>
-<h3>Delivery Details</h3>
-<input id="customer" placeholder="Your Full Name">
-<input id="phone" placeholder="Mobile Number" type="tel">
-<input id="address" placeholder="Full Delivery Address">
-<button class="btn" onclick="orderNow()">Place Order on WhatsApp</button>
+ <h2>🛒 My Cart</h2>
+ <div id="cartItems">Your cart is empty.</div>
+ <h3 id="total">Total: ₹0</h3>
+
+ <h3>Delivery Details</h3>
+ <input id="customer" placeholder="Your Full Name">
+ <input id="phone" placeholder="Mobile Number" type="tel">
+ <input id="address" placeholder="Full Delivery Address">
+
+ <button class="btn" onclick="orderNow()">
+  Place Order on WhatsApp
+ </button>
 </section>
 
 <footer>
-<h3>SWADLY NAJIBABAD</h3>
-<p>Delivery Location: Najibabad & Nearby Areas</p>
-<p>Delivery Radius: 10 KM</p>
-<p>Order Support: 8449958834</p>
-<p>Email: swadlyyy@gmail.com</p>
+ <h2>SWADLY NAJIBABAD</h2>
+ <p>Delicious Food Delivered To Your Home</p>
+ <p>Delivery Location: Najibabad & Nearby Areas</p>
+ <p>Delivery Radius: 10 KM</p>
+ <p>Order Support: 8449958834</p>
+ <p>Email: swadlyyy@gmail.com</p>
+ <p>© 2026 SWADLY. All Rights Reserved.</p>
 </footer>
 
 <script>
@@ -76,52 +290,80 @@ const menu=[
 {name:"Veg Burger",category:"Fast Food",price:60,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"},
 {name:"Pizza",category:"Fast Food",price:120,image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"}
 ];
+
 let cart=[];
 let category="All";
 
 function showCategories(){
-let cats=["All",...new Set(menu.map(x=>x.category))];
-document.getElementById("categories").innerHTML=cats.map(c=>
-`<button class="${category===c?'active':''}" onclick="category='${c}';showCategories();showMenu()">${c}</button>`
-).join("");
+ let cats=["All",...new Set(menu.map(x=>x.category))];
+ document.getElementById("categories").innerHTML=cats.map(c=>
+ `<button class="${category===c?'active':''}"
+ onclick="category='${c}';showCategories();showMenu()">${c}</button>`
+ ).join("");
 }
+
 function showMenu(){
-let list=menu.filter(x=>category==="All"||x.category===category);
-document.getElementById("products").innerHTML=list.map(x=>`
-<div class="item">
-<img src="${x.image}" alt="${x.name}">
-<div class="info">
-<h3>${x.name}</h3>
-<p class="price">₹${x.price}</p>
-<button onclick="addCart('${x.name}')">Add to Cart</button>
-</div></div>`).join("");
+ let list=menu.filter(x=>category==="All"||x.category===category);
+ document.getElementById("products").innerHTML=list.map(x=>`
+ <div class="item">
+ <img src="${x.image}" alt="${x.name}">
+ <div class="info">
+ <h3>${x.name}</h3>
+ <p class="price">₹${x.price}</p>
+ <button onclick="addCart('${x.name}')">Add to Cart +</button>
+ </div>
+ </div>`).join("");
 }
+
 function addCart(name){
-let p=menu.find(x=>x.name===name);
-let old=cart.find(x=>x.name===name);
-if(old)old.qty++;else cart.push({...p,qty:1});
-showCart();
+ let p=menu.find(x=>x.name===name);
+ let old=cart.find(x=>x.name===name);
+ if(old)old.qty++;
+ else cart.push({...p,qty:1});
+ showCart();
 }
+
 function showCart(){
-let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
-document.getElementById("cartItems").innerHTML=cart.length?
-cart.map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><span>₹${x.price*x.qty}</span></div>`).join("")
-:"Your cart is empty.";
-document.getElementById("total").innerText="Total: ₹"+total;
+ let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(x=>`
+ <div class="cart-row">
+ <span>${x.name} × ${x.qty}</span>
+ <span>₹${x.price*x.qty}</span>
+ </div>`).join("")
+ :"Your cart is empty.";
+ document.getElementById("total").innerText="Total: ₹"+total;
 }
+
 function orderNow(){
-if(!cart.length)return alert("Please add items to your cart.");
-let name=document.getElementById("customer").value.trim();
-let phone=document.getElementById("phone").value.trim();
-let address=document.getElementById("address").value.trim();
-if(!name||!phone||!address)return alert("Please fill in all delivery details.");
-let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
-let msg=`NEW SWADLY ORDER%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0AAddress: ${encodeURIComponent(address)}%0A%0A${encodeURIComponent(cart.map(x=>x.name+" x "+x.qty+" = Rs."+x.price*x.qty).join("\n"))}%0AItems Total: Rs.${total}%0ADelivery charge: To be confirmed`;
-window.open("https://wa.me/918449958834?text="+msg,"_blank");
+ if(!cart.length)return alert("Please add items to your cart.");
+
+ let name=document.getElementById("customer").value.trim();
+ let phone=document.getElementById("phone").value.trim();
+ let address=document.getElementById("address").value.trim();
+
+ if(!name||!phone||!address)
+ return alert("Please fill in all delivery details.");
+
+ let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+
+ let msg=`NEW SWADLY ORDER
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+
+${cart.map(x=>x.name+" x "+x.qty+" = Rs."+x.price*x.qty).join("\n")}
+
+Items Total: Rs.${total}
+Delivery charge: To be confirmed`;
+
+ window.open("https://wa.me/918449958834?text="+encodeURIComponent(msg),"_blank");
 }
+
 showCategories();
 showMenu();
 showCart();
 </script>
+
 </body>
 </html>
