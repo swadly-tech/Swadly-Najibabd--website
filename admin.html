@@ -45,7 +45,7 @@ Loading Orders...
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc}
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,updateDoc}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={
 apiKey:"AIzaSyApjhE_0a3G5bAxVJo61QewE-GjnqvcAu0",
@@ -134,6 +134,28 @@ async function loadOrders(){
       total.textContent="Grand Total: ₹"+order.grandTotal;
       const status=document.createElement("p");
       status.textContent="Status: "+order.status;
+      const acceptBtn=document.createElement("button");
+acceptBtn.textContent="Accept Order";
+acceptBtn.style.background="#087dbb";
+acceptBtn.style.color="white";
+acceptBtn.style.padding="10px 18px";
+acceptBtn.style.border="0";
+acceptBtn.style.borderRadius="8px";
+acceptBtn.style.cursor="pointer";
+acceptBtn.onclick=async()=>{
+  try{
+    await updateDoc(doc(db,"orders",d.id),{
+      status:"Accepted"
+    });
+    alert("Order Accepted Successfully!");
+    loadOrders();
+  }catch(error){
+    alert("Error: "+error.message);
+  }
+};
+if(order.status==="Pending"){
+  div.appendChild(acceptBtn);
+}
       div.append(heading,details,products,total,status);
       ordersList.appendChild(div);
     });
