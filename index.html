@@ -228,32 +228,39 @@ function showCart(){
  <div>Delivery Charge: ₹${deliveryCharge}</div>
  <div class="grand">Grand Total: ₹${grandTotal}</div>`;
 }
+
 async function orderNow(){
   if(!cart.length){
     alert("Please add items to your cart.");
     return;
   }
+
   const name=document.getElementById("customer").value.trim();
   const phone=document.getElementById("phone").value.trim();
   const address=document.getElementById("address").value.trim();
+
   if(!name||!phone||!address){
     alert("Please fill in all delivery details.");
     return;
   }
+
   if(!/^[6-9]\d{9}$/.test(phone)){
     alert("Please enter a valid 10-digit mobile number.");
     return;
   }
+
   const itemsTotal=cart.reduce(
     (sum,item)=>sum+item.price*item.qty,0
   );
+
   const deliveryCharge=30;
   const grandTotal=itemsTotal+deliveryCharge;
-  const waWindow=window.open("about:blank","_blank");
+
   try{
     if(typeof window.saveSwadlyOrder!=="function"){
       throw new Error("Order system is not ready. Please refresh and try again.");
     }
+
     const orderId=await window.saveSwadlyOrder({
       customer:name,
       phone:phone,
@@ -267,24 +274,10 @@ async function orderNow(){
       deliveryCharge:deliveryCharge,
       grandTotal:grandTotal
     });
-    const message=`NEW SWADLY NAJIBABAD ORDER
-Order ID: ${orderId}
-Name: ${name}
-Phone: ${phone}
-Delivery Address: ${address}
-${cart.map(item=>`${item.name} x ${item.qty} = Rs.${item.price*item.qty}`).join("\n")}
-Items Total: Rs.${itemsTotal}
-Delivery Charge: Rs.${deliveryCharge}
-Grand Total: Rs.${grandTotal}`;
-    if(waWindow){
-      waWindow.location.href=
-        "https://wa.me/918449958834?text="+encodeURIComponent(message);
-    }else{
-      window.location.href=
-        "https://wa.me/918449958834?text="+encodeURIComponent(message);
-    }
+
+    alert("Order Placed Successfully! Your Order ID: "+orderId);
+
   }catch(error){
-    if(waWindow)waWindow.close();
     console.error(error);
     alert("Order could not be saved: "+error.message);
   }
