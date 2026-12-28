@@ -246,17 +246,57 @@ function showCart(){
  <div>Delivery Charge: ₹${deliveryCharge}</div>
  <div class="grand">Grand Total: ₹${grandTotal}</div>`;
 }
-function orderNow(){
- if(!cart.length){alert("Please add items to your cart.");return;}
- const name=document.getElementById("customer").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const address=document.getElementById("address").value.trim();
- if(!name||!phone||!address){alert("Please fill in your name, mobile number and address.");return;}
- if(!/^[6-9]\d{9}$/.test(phone)){alert("Please enter a valid 10-digit Indian mobile number.");return;}
- const itemsTotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
- const deliveryCharge=30;
- const grandTotal=itemsTotal+deliveryCharge;
- const message=`NEW SWADLY NAJIBABAD ORDER
+
+async function orderNow(){
+  if(!cart.length){
+    alert("Please add items to your cart.");
+    return;
+  }
+
+  const name=document.getElementById("customer").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  const address=document.getElementById("address").value.trim();
+
+  if(!name||!phone||!address){
+    alert("Please fill in all delivery details.");
+    return;
+  }
+
+  if(!/^[6-9]\d{9}$/.test(phone)){
+    alert("Please enter a valid 10-digit mobile number.");
+    return;
+  }
+
+  const itemsTotal=cart.reduce(
+    (sum,item)=>sum+item.price*item.qty,0
+  );
+
+  const deliveryCharge=30;
+  const grandTotal=itemsTotal+deliveryCharge;
+
+  const waWindow=window.open("about:blank","_blank");
+
+  try{
+    if(typeof window.saveSwadlyOrder!=="function"){
+      throw new Error("Order system is not ready. Please refresh and try again.");
+    }
+
+    const orderId=await window.saveSwadlyOrder({
+      customer:name,
+      phone:phone,
+      address:address,
+      items:cart.map(item=>({
+        name:item.name,
+        price:item.price,
+        qty:item.qty
+      })),
+      itemsTotal:itemsTotal,
+      deliveryCharge:deliveryCharge,
+      grandTotal:grandTotal
+    });
+
+    const message=`NEW SWADLY NAJIBABAD ORDER
+Order ID: ${orderId}
 Name: ${name}
 Phone: ${phone}
 Delivery Address: ${address}
@@ -266,9 +306,23 @@ ${cart.map(item=>`${item.name} x ${item.qty} = Rs.${item.price*item.qty}`).join(
 Items Total: Rs.${itemsTotal}
 Delivery Charge: Rs.${deliveryCharge}
 Grand Total: Rs.${grandTotal}`;
- window.open("https://wa.me/918449958834?text="+encodeURIComponent(message),"_blank");
+
+    if(waWindow){
+      waWindow.location.href=
+        "https://wa.me/918449958834?text="+encodeURIComponent(message);
+    }else{
+      window.location.href=
+        "https://wa.me/918449958834?text="+encodeURIComponent(message);
+    }
+
+  }catch(error){
+    if(waWindow)waWindow.close();
+    console.error(error);
+    alert("Order could not be saved: "+error.message);
+  }
 }
-showCategories();
+{
+ showCategories();
 showMenu();
 showCart();
  window.swadlyMenu = menu;
@@ -278,8 +332,13 @@ window.swadlyShowMenu = showMenu;
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-  import { getFirestore, collection, getDocs }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyApjhE_0a3G5bAxVJo61QewE-GjnqvcAu0",
@@ -294,7 +353,28 @@ from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+window.saveSwadlyOrder = async (orderData) => {
+  try {
+    const docRef = await addDoc(collection(db, "orders"), {
+      customer: orderData.customer,
+      phone: orderData.phone,
+      address: orderData.address,
+      items: orderData.items,
+      itemsTotal: orderData.itemsTotal,
+      deliveryCharge: orderData.deliveryCharge,
+      grandTotal: orderData.grandTotal,
+      status: "Pending",
+      createdAt: serverTimestamp()
+    });
 
+    console.log("Order Saved:", docRef.id);
+    return docRef.id;
+
+  } catch (error) {
+    console.error("Order Save Error:", error);
+    throw error;
+  }
+};
   console.log("Swadly Firebase Connected!");
  async function loadFirebaseMenu() {
   try {
