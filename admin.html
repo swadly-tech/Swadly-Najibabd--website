@@ -105,63 +105,81 @@ itemsList.appendChild(div);
 });
 }
 async function loadOrders(){
-  const ordersList=document.getElementById("ordersList");
-  ordersList.textContent="Loading Orders...";
-  try{
-    const snap=await getDocs(collection(db,"orders"));
-    ordersList.innerHTML="";
+  const ordersList = document.getElementById("ordersList");
+  ordersList.textContent = "Loading Orders...";
+  try {
+    const snap = await getDocs(collection(db,"orders"));
+    ordersList.innerHTML = "";
     if(snap.empty){
-      ordersList.textContent="No Customer Orders Yet.";
+      ordersList.textContent = "No Customer Orders Yet.";
       return;
     }
-    snap.forEach(d=>{
-      const order=d.data();
-      const div=document.createElement("div");
-      div.className="item";
-      div.style.margin="12px 0";
-      div.style.padding="15px";
-      const heading=document.createElement("h3");
-      heading.textContent="Order ID: "+d.id;
-      const details=document.createElement("p");
-      details.textContent=
-        "Customer: "+order.customer+
-        " | Phone: "+order.phone+
-        " | Address: "+order.address;
-      const products=document.createElement("p");
-      products.textContent="Items: "+
-        order.items.map(i=>i.name+" x "+i.qty).join(", ");
-      const total=document.createElement("h3");
-      total.textContent="Grand Total: ₹"+order.grandTotal;
-      const status=document.createElement("p");
-      status.textContent="Status: "+order.status;
-      const acceptBtn=document.createElement("button");
-acceptBtn.textContent="Accept Order";
-acceptBtn.style.background="#087dbb";
-acceptBtn.style.color="white";
-acceptBtn.style.padding="10px 18px";
-acceptBtn.style.border="0";
-acceptBtn.style.borderRadius="8px";
-acceptBtn.style.cursor="pointer";
-acceptBtn.onclick=async()=>{
-  try{
-    await updateDoc(doc(db,"orders",d.id),{
-      status:"Accepted"
-    });
-    alert("Order Accepted Successfully!");
-    loadOrders();
-  }catch(error){
-    alert("Error: "+error.message);
-  }
-};
-if(order.status==="Pending"){
-  div.appendChild(acceptBtn);
-}
-      div.append(heading,details,products,total,status);
+    snap.forEach(d => {
+      const order = d.data();
+      const orderId = d.id;
+      const div = document.createElement("div");
+      div.className = "item";
+      div.style.margin = "12px 0";
+      div.style.padding = "15px";
+      div.style.border = "1px solid #ddd";
+      div.style.borderRadius = "10px";
+      const heading = document.createElement("h3");
+      heading.textContent = "Order ID: " + orderId;
+      const details = document.createElement("p");
+      details.textContent =
+        "Customer: " + (order.customer || "N/A") +
+        " | Phone: " + (order.phone || "N/A") +
+        " | Address: " + (order.address || "N/A");
+      const products = document.createElement("p");
+      products.textContent = "Items: " +
+        (order.items || []).map(i => i.name + " x " + i.qty).join(", ");
+      const total = document.createElement("h3");
+      total.textContent = "Grand Total: ₹" + order.grandTotal;
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (order.status || "Pending");
+      div.append(heading, details, products, total, status);
+      if(order.status === "Pending") {
+        const acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.textContent = "Accept Order";
+        acceptBtn.onclick = async () => {
+          if(!confirm("Accept this order?")) return;
+          try {
+            acceptBtn.disabled = true;
+            await updateDoc(doc(db,"orders",orderId), {
+              status: "Accepted"
+            });
+            alert("Order Accepted Successfully!");
+            await loadOrders();
+          } catch(error) {
+            alert("Error: " + error.message);
+            acceptBtn.disabled = false;
+          }
+        };
+        div.appendChild(acceptBtn);
+      }
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.textContent = "Delete Order";
+      deleteBtn.className = "delete";
+      deleteBtn.onclick = async () => {
+        if(!confirm("Are you sure you want to delete this order?")) return;
+        try {
+          deleteBtn.disabled = true;
+          await deleteDoc(doc(db,"orders",orderId));
+          alert("Order Deleted Successfully!");
+          await loadOrders();
+        } catch(error) {
+          alert("Delete Error: " + error.message);
+          deleteBtn.disabled = false;
+        }
+      };
+      div.appendChild(deleteBtn);
       ordersList.appendChild(div);
     });
-  }catch(error){
+ } catch(error) {
     console.error(error);
-    ordersList.textContent="Orders Load Error: "+error.message;
+    ordersList.textContent = "Orders Load Error: " + error.message;
   }
 }
 </script>
